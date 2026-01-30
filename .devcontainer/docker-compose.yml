@@ -1,0 +1,58 @@
+services: 
+  frontend:
+    build: ./frontend
+    container_name: js-frontend
+    ports:
+      - "15000:15000"
+    volumes:
+      - ../..:/workspaces:cached
+    depends_on:
+      - backend
+    networks:
+      - devnet
+
+  backend:
+    build: ./backend
+    container_name: php-backend
+    ports:
+      - "8000:8000"
+      - "8080:8080"
+    volumes:
+      - ../..:/workspaces:cached
+
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+    networks:
+      - devnet
+    depends_on:
+      - db
+    # Runs app on the same network as the database container, allows "forwardPorts" in devcontainer.json function.
+    # network_mode: service:db
+
+    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally. 
+    # (Adding the "ports" property to this file will not forward from a Codespace.)
+
+  db:
+    image: mariadb:10.4
+    restart: unless-stopped
+    container_name: maria-db
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ../backend/sql_scripts:/docker-entrypoint-initdb.d
+    environment:
+      MYSQL_ROOT_PASSWORD: mariaroot
+      MYSQL_DATABASE: maria_db
+      MYSQL_USER: mariauser
+      MYSQL_PASSWORD: mariapw
+
+    # Add "forwardPorts": ["3306"] to **devcontainer.json** to forward MariaDB locally.
+    # (Adding the "ports" property to this file will not forward from a Codespace.)
+    ports:
+      - "3306:3306"
+    networks:
+      - devnet
+networks:
+  devnet:
+volumes:
+  mariadb-data:
+
