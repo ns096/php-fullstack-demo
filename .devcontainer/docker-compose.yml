@@ -1,11 +1,11 @@
-services: 
+services:
   frontend:
     build: ./frontend
     container_name: js-frontend
     ports:
-      - "15000:15000"
+      - "80:80"
     volumes:
-      - ../..:/workspaces:cached
+      - ../frontend:/usr/share/nginx/html
     depends_on:
       - backend
     networks:
@@ -18,8 +18,7 @@ services:
       - "8000:8000"
       - "8080:8080"
     volumes:
-      - ../..:/workspaces:cached
-
+      - ../:/workspaces:cached
     # Overrides default command so things don't shut down after the process ends.
     command: sleep infinity
     networks:
@@ -29,11 +28,11 @@ services:
     # Runs app on the same network as the database container, allows "forwardPorts" in devcontainer.json function.
     # network_mode: service:db
 
-    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally. 
+    # Use "forwardPorts" in **devcontainer.json** to forward an app port locally.
     # (Adding the "ports" property to this file will not forward from a Codespace.)
 
   db:
-    image: mariadb:10.4
+    image: mariadb:11.8
     restart: unless-stopped
     container_name: maria-db
     volumes:
@@ -55,4 +54,3 @@ networks:
   devnet:
 volumes:
   mariadb-data:
-

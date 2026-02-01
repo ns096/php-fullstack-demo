@@ -1,4 +1,8 @@
-FROM mcr.microsoft.com/devcontainers/php:8.4-trixie
+FROM mcr.microsoft.com/devcontainers/php:8.5-trixie
+RUN  curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/yarn-archive-keyring.gpg
+
+# node.js version 24
+ARG NODE_VERSION="24" 
 
 # Install MariaDB client
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
@@ -9,11 +13,15 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
 RUN docker-php-ext-install mysqli pdo pdo_mysql
 
 # [Optional] Uncomment this section to install additional OS packages.
-# RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-#     && apt-get -y install --no-install-recommends <your-package-list-here>
+RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
+     && apt-get -y install --no-install-recommends fd-find
 
 # [Optional] Uncomment this line to install global node packages.
-# RUN su vscode -c "source /usr/local/share/nvm/nvm.sh && npm install -g <your-package-here>" 2>&1
+RUN su vscode -c "export NVM_DIR='/usr/local/share/nvm' && \
+    . /usr/local/share/nvm/nvm.sh && \
+    nvm install ${NODE_VERSION} && \
+    nvm use ${NODE_VERSION} && \
+    npm install -g tree-sitter-cli" 2>&1
 
 COPY --link \
     --from=ghcr.io/symfony-cli/symfony-cli:latest \

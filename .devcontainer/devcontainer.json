@@ -1,45 +1,61 @@
 // For format details, see https://aka.ms/devcontainer.json. For config options, see the
 // README at: https://github.com/devcontainers/templates/tree/main/src/php-mariadb
 {
-	"name": "PHP & MariaDB and Frontend",
-	"dockerComposeFile": "docker-compose.yml",
-	"service": "backend",
-	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-	"mounts": [
-		{
-			"source": "$XDG_CONFIG_HOME/nvim",
-			"target": "/home/vscode/.config/nvim",
-			"type": "bind",
-		},
-	]
-	// Features to add to the dev container. More info: https://containers.dev/features.
-	"features": {
-		"ghcr.io/duduribeiro/devcontainer-features/neovim:1": { "version": "nightly" },
-		"ghcr.io/devcontainers/features/node:1": {},
-		"ghcr.io/devcontainers-extra/features/prettier:1": {},
+  "name": "PHP & MariaDB and Frontend",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "backend",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "mounts": [
+    {
+      "source": "$XDG_CONFIG_HOME/nvim",
+      "target": "/home/vscode/.config/nvim",
+      "type": "bind",
+    },
+    {
+      "source": "${localWorkspaceFolder}/.devcontainer/.nginx/nginx.conf",
+      "target": "/etc/nginx/nginx.conf",
+      "type": "bind",
+    },
+    {
+      "source": "${localWorkspaceFolder}/frontend",
+      "target": "/usr/share/nginx/html",
+      "type": "bind",
+    },
+  ],
 
-	},
+  // Features to add to the dev container. More info: https://containers.dev/features.
+  "features": {
+    "ghcr.io/duduribeiro/devcontainer-features/neovim:1": {
+      "version": "nightly",
+    },
+    "ghcr.io/jungaretti/features/ripgrep:1": {},
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers-extra/features/prettier:1": {},
+    "ghcr.io/r3dpoint/devcontainer-features/tailwindcss-standalone-cli:1": {},
+  },
 
-	// For use with PHP or Apache (e.g.php -S localhost:8080 or apache2ctl start)
-	"forwardPorts": [8000,8080, 3306,15000],
-	"portsAttributes": {
-		"8000": {
-			"label": "PHP Server",
-			"onAutoForward": "openBrowser",
-		},
-		"15000": {
-			"label": "JS Frontend",
-			"onAutoForward": "openBrowser",
-		}
-	},
-	"shutdownAction": "stopCompose",
+  // For use with PHP or Apache (e.g.php -S localhost:8080 or apache2ctl start)
+  "forwardPorts": [80, 8000, 8080, 3306],
+  "portsAttributes": {
+    "8000": {
+      "label": "PHP Server",
+      "onAutoForward": "openBrowser",
+    },
+    "80": {
+      "label": "JS Frontend",
+      "onAutoForward": "openBrowser",
+    },
+  },
+  "shutdownAction": "stopCompose",
 
-	// Use 'postCreateCommand' to run commands after the container is created.
-	// "postCreateCommand": "sudo chmod a+x \"$(pwd)\" && sudo rm -rf /var/www/html && sudo ln -s \"$(pwd)\" /var/www/html"
+  // Use 'postCreateCommand' to run commands after the container is created.
+  // "postCreateCommand": "sudo chmod a+x \"$(pwd)\" && sudo rm -rf /var/www/html && sudo ln -s \"$(pwd)\" /var/www/html"
+  "postStartCommand": {
+    "php-backend": "cd backend && symfony server:start --listen-ip=0.0.0.0",
+  },
+  // Configure tool-specific properties.
+  // "customizations": {},
 
-	// Configure tool-specific properties.
-	// "customizations": {},
-
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root",
+  // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+  // "remoteUser": "root",
 }
