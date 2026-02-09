@@ -26,6 +26,7 @@ class HistoryService
 
     public function collectTimeline(int $staffId): array
     {
+        $staffRepository = $this->entityManager->getRepository(Staff::class);
         $historyRepository = $this->entityManager->getRepository(
             History::class,
         );
@@ -37,20 +38,17 @@ class HistoryService
         $futureChangedFieldsRepository = $this->entityManager->getRepository(
             FutureChangedFields::class,
         );
-
+        $staff = $staffRepository->findOneBy(["staffId" => $staffId]);
         $histories = $historyRepository->findBy(
             ["staffId" => $staffId],
             ["validFrom" => "ASC"],
         );
         if (count($histories) === 0) {
             $this->logger->warning("No history found for staff ID: $staffId");
-            $staff = $this->entityManager->getRepository(Staff::class)->findOneBy(
-                ["staffId" => $staffId]
-            );
 
             return [
                 $this->buildTimelineEntry(
-                    $staff->getUpdateDate(),
+                    $staff->getStartDate(),
                     $staff->getWeeklyHours(),
                     "N/A",
                 ),
@@ -63,7 +61,10 @@ class HistoryService
             "historyId" => $historyIds,
         ]);
 
-        $future = $futureRepository->findBy(["staffId" => $staffId]);
+        $future = $futureRepository->findBy([
+            "staffId" => $staffId,
+            "changed" => false,
+        ]);
         $futureIds = array_map(fn($future) => $future->getId(), $future);
         $futureChangedFields = $futureChangedFieldsRepository->findBy([
             "fieldName" => "weeklyHours",
@@ -74,7 +75,7 @@ class HistoryService
         // get Entry with starting weeklyHours
         $firstHistory = $histories[0];
         $timeline[] = $this->buildTimelineEntry(
-            $firstHistory->getValidFrom(),
+            $staff->getStartDate(),
             array_find(
                 $historyChangedFields,
                 fn($changedField) => $changedField->getHistoryId() ===

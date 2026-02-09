@@ -4,7 +4,7 @@
   "name": "PHP & MariaDB and Frontend",
   "dockerComposeFile": "docker-compose.yml",
   "service": "backend",
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "workspaceFolder": "/workspaces",
   "mounts": [
     {
       "source": "$XDG_CONFIG_HOME/nvim",
@@ -51,7 +51,7 @@
   // Use 'postCreateCommand' to run commands after the container is created.
   // "postCreateCommand": "sudo chmod a+x \"$(pwd)\" && sudo rm -rf /var/www/html && sudo ln -s \"$(pwd)\" /var/www/html"
   "postStartCommand": {
-    "php-backend": "cd backend && symfony server:start --listen-ip=0.0.0.0",
+    "backend": "cd /workspaces/backend && symfony server:start --listen-ip=0.0.0.0",
   },
   // Configure tool-specific properties.
   // "customizations": {},
