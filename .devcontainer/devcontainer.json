@@ -29,7 +29,7 @@
       "version": "nightly",
     },
     "ghcr.io/jungaretti/features/ripgrep:1": {},
-    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/node:2": {},
     "ghcr.io/devcontainers-extra/features/prettier:1": {},
     "ghcr.io/r3dpoint/devcontainer-features/tailwindcss-standalone-cli:1": {},
   },
